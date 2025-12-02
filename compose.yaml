@@ -1,0 +1,50 @@
+services:
+  qna-kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: qna-kafka
+    ports:
+      - "9092:9092"
+    environment:
+     # Mode: Menggunakan KRaft
+      CLUSTER_ID: "EmptNWtoR4GGWx-BH6nGLQ" # ID unik (bisa digenerate sekali)
+      KAFKA_BROKER_ID: 1
+      
+      # Peran Broker: Menjadi Controller dan Broker (Combined Mode)
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      
+      # Konfigurasi Listener
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://qna-kafka:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://localhost:9092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      # Koneksi antar Broker/Controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@qna-kafka:9093"
+      
+      # Lokasi Penyimpanan Log Metadata
+      KAFKA_LOG_DIRS: "/tmp/kraft-storage"
+    volumes:
+      - ./data-kafka:/var/lib/kafka/data
+
+  # qna-redis:
+  #   restart: unless-stopped
+  #   container_name: qna-redis
+  #   image: redis:8-alpine
+  #   command: ["redis-server", "--requirepass", "some-strong-password"]
+  #   volumes:
+  #     - redis_data:/data
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "-u", "default", "-a", "some-strong-password", "ping"]
+  #     retries: 3
+  #     timeout: 5s
+  #   networks:
+  #     - qna_network
+
+networks:
+  qna_network:
+
+volumes:
+  kafka-data:
+    driver: local
+  redis_data:
